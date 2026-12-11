@@ -3,389 +3,334 @@ import { useState } from "react";
 import TopBanner from "~/components/TopBanner";
 import Header from "~/components/CompactHeader";
 import Footer from "~/components/Footer";
-import { User, UserRound, Ruler, Circle, Square, Footprints } from "lucide-react";
+import { Ruler, User, UserRound, ChevronDown, ChevronUp, Phone, Check } from "lucide-react";
+import { Link } from "@remix-run/react";
 
-export const meta: MetaFunction = () => {
-  return [
-    { title: "Guide des Tailles - Adawi" },
-    { name: "description", content: "Trouvez votre taille parfaite avec notre guide des tailles détaillé. Conseils et tableaux de correspondance pour tous nos vêtements." },
-  ];
-};
+export const meta: MetaFunction = () => [
+  { title: "Guide des Tailles — Adawi" },
+  { name: "description", content: "Trouvez votre taille parfaite avec notre guide des tailles détaillé." },
+];
 
 export default function GuideTailles() {
-  const [activeCategory, setActiveCategory] = useState<string>('femme');
-  const [activeSection, setActiveSection] = useState<string | null>(null);
-
-  const toggleSection = (section: string) => {
-    setActiveSection(activeSection === section ? null : section);
-  };
+  const [activeCategory, setActiveCategory] = useState<"femme" | "homme">("femme");
+  const [openFaq, setOpenFaq] = useState<string | null>(null);
+  const [openSection, setOpenSection] = useState<string | null>("hauts");
 
   const categories = [
-    { id: 'femme', name: 'Femme', icon: UserRound },
-    { id: 'homme', name: 'Homme', icon: User },
-   
+    { id: "femme" as const, name: "Femme", icon: UserRound },
+    { id: "homme" as const, name: "Homme", icon: User },
   ];
 
-  const sizeTablesFemme = {
-    tops: {
-      title: "Hauts & Robes",
-      headers: ["Taille", "Tour de poitrine (cm)", "Tour de taille (cm)", "Tour de hanches (cm)"],
-      rows: [
-        ["XS", "82-86", "62-66", "88-92"],
-        ["S", "86-90", "66-70", "92-96"],
-        ["M", "90-94", "70-74", "96-100"],
-        ["L", "94-98", "74-78", "100-104"],
-        ["XL", "98-102", "78-82", "104-108"],
-        ["XXL", "102-106", "82-86", "108-112"]
-      ]
-    },
-    bottoms: {
-      title: "Pantalons & Jupes",
-      headers: ["Taille", "Tour de taille (cm)", "Tour de hanches (cm)", "Longueur jambe (cm)"],
-      rows: [
-        ["34", "62-66", "88-92", "76"],
-        ["36", "66-70", "92-96", "78"],
-        ["38", "70-74", "96-100", "80"],
-        ["40", "74-78", "100-104", "82"],
-        ["42", "78-82", "104-108", "84"],
-        ["44", "82-86", "108-112", "86"]
-      ]
-    }
+  const tables = {
+    femme: [
+      {
+        id: "hauts",
+        title: "Hauts & Robes",
+        emoji: "👗",
+        headers: ["Taille", "Poitrine", "Taille", "Hanches"],
+        rows: [
+          ["XS",  "82–86 cm",  "62–66 cm",  "88–92 cm"],
+          ["S",   "86–90 cm",  "66–70 cm",  "92–96 cm"],
+          ["M",   "90–94 cm",  "70–74 cm",  "96–100 cm"],
+          ["L",   "94–98 cm",  "74–78 cm",  "100–104 cm"],
+          ["XL",  "98–102 cm", "78–82 cm",  "104–108 cm"],
+          ["XXL", "102–106 cm","82–86 cm",  "108–112 cm"],
+        ],
+      },
+      {
+        id: "bas",
+        title: "Pantalons & Jupes",
+        emoji: "👖",
+        headers: ["Taille", "Tour de taille", "Tour de hanches", "Longueur jambe"],
+        rows: [
+          ["34", "62–66 cm", "88–92 cm",  "76 cm"],
+          ["36", "66–70 cm", "92–96 cm",  "78 cm"],
+          ["38", "70–74 cm", "96–100 cm", "80 cm"],
+          ["40", "74–78 cm", "100–104 cm","82 cm"],
+          ["42", "78–82 cm", "104–108 cm","84 cm"],
+          ["44", "82–86 cm", "108–112 cm","86 cm"],
+        ],
+      },
+    ],
+    homme: [
+      {
+        id: "hauts",
+        title: "Chemises & T-shirts",
+        emoji: "👔",
+        headers: ["Taille", "Poitrine", "Tour de taille", "Longueur dos"],
+        rows: [
+          ["S",    "88–92 cm",  "76–80 cm",  "68 cm"],
+          ["M",    "92–96 cm",  "80–84 cm",  "70 cm"],
+          ["L",    "96–100 cm", "84–88 cm",  "72 cm"],
+          ["XL",   "100–104 cm","88–92 cm",  "74 cm"],
+          ["XXL",  "104–108 cm","92–96 cm",  "76 cm"],
+          ["XXXL", "108–112 cm","96–100 cm", "78 cm"],
+        ],
+      },
+      {
+        id: "bas",
+        title: "Pantalons",
+        emoji: "👖",
+        headers: ["Taille", "Tour de taille", "Tour de hanches", "Longueur jambe"],
+        rows: [
+          ["44", "76–80 cm", "92–96 cm",  "82 cm"],
+          ["46", "80–84 cm", "96–100 cm", "84 cm"],
+          ["48", "84–88 cm", "100–104 cm","86 cm"],
+          ["50", "88–92 cm", "104–108 cm","88 cm"],
+          ["52", "92–96 cm", "108–112 cm","90 cm"],
+          ["54", "96–100 cm","112–116 cm","92 cm"],
+        ],
+      },
+    ],
   };
 
-  const sizeTablesHomme = {
-    tops: {
-      title: "Chemises & T-shirts",
-      headers: ["Taille", "Tour de poitrine (cm)", "Tour de taille (cm)", "Longueur dos (cm)"],
-      rows: [
-        ["S", "88-92", "76-80", "68"],
-        ["M", "92-96", "80-84", "70"],
-        ["L", "96-100", "84-88", "72"],
-        ["XL", "100-104", "88-92", "74"],
-        ["XXL", "104-108", "92-96", "76"],
-        ["XXXL", "108-112", "96-100", "78"]
-      ]
-    },
-    bottoms: {
-      title: "Pantalons",
-      headers: ["Taille", "Tour de taille (cm)", "Tour de hanches (cm)", "Longueur jambe (cm)"],
-      rows: [
-        ["44", "76-80", "92-96", "82"],
-        ["46", "80-84", "96-100", "84"],
-        ["48", "84-88", "100-104", "86"],
-        ["50", "88-92", "104-108", "88"],
-        ["52", "92-96", "108-112", "90"],
-        ["54", "96-100", "112-116", "92"]
-      ]
-    }
-  };
-
-  
-  const measurementTips = [
+  const measurementSteps = [
     {
-      title: "Comment mesurer votre tour de poitrine",
-      description: "Placez le mètre ruban horizontalement autour de la partie la plus forte de votre poitrine, en gardant les bras le long du corps.",
-      icon: Ruler
+      key: "poitrine",
+      label: "Tour de poitrine",
+      desc: "Passez le mètre ruban horizontalement au niveau de la partie la plus forte de votre poitrine, bras le long du corps.",
+      icon: "📏",
     },
     {
-      title: "Comment mesurer votre tour de taille",
-      description: "Mesurez au niveau de la partie la plus étroite de votre taille, généralement juste au-dessus du nombril.",
-      icon: Circle
+      key: "taille",
+      label: "Tour de taille",
+      desc: "Mesurez au niveau de la partie la plus étroite de votre taille, juste au-dessus du nombril.",
+      icon: "📐",
     },
     {
-      title: "Comment mesurer votre tour de hanches",
-      description: "Placez le mètre ruban autour de la partie la plus large de vos hanches, environ 20 cm sous la taille.",
-      icon: Square
+      key: "hanches",
+      label: "Tour de hanches",
+      desc: "Placez le mètre autour de la partie la plus large de vos hanches, environ 20 cm sous la taille.",
+      icon: "📏",
     },
     {
-      title: "Comment mesurer la longueur de votre pied",
-      description: "Placez votre pied sur une feuille, tracez le contour et mesurez de l'orteil le plus long au talon.",
-      icon: Footprints
-    }
+      key: "jambe",
+      label: "Longueur de jambe",
+      desc: "Mesurez depuis l'entrejambe jusqu'au sol, le long de la jambe intérieure, debout.",
+      icon: "📐",
+    },
   ];
 
-  const renderSizeTable = (table: any) => (
-    <div className="bg-white rounded-2xl shadow-lg border border-adawi-gold/20 overflow-hidden mb-8">
-      <div className="bg-adawi-beige px-6 py-4 border-b border-adawi-gold/20">
-        <h3 className="text-xl font-semibold text-adawi-brown">{table.title}</h3>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-adawi-gold/10">
-            <tr>
-              {table.headers.map((header: string, index: number) => (
-                <th key={index} className="px-4 py-3 text-left text-sm font-semibold text-adawi-brown">
-                  {header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {table.rows.map((row: string[], index: number) => (
-              <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-adawi-beige/20'}>
-                {row.map((cell: string, cellIndex: number) => (
-                  <td key={cellIndex} className="px-4 py-3 text-sm text-black">
-                    {cellIndex === 0 ? (
-                      <span className="font-semibold text-adawi-brown">{cell}</span>
-                    ) : (
-                      cell
-                    )}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
+  const faqs = [
+    {
+      id: "f1",
+      q: "Que faire si je suis entre deux tailles ?",
+      a: "Si vous hésitez entre deux tailles, choisissez la taille supérieure pour plus de confort. Consultez aussi les avis clients sur chaque produit pour connaître la coupe réelle.",
+    },
+    {
+      id: "f2",
+      q: "Les tailles correspondent-elles aux standards européens ?",
+      a: "Oui, nos tailles suivent les standards européens. La coupe peut varier selon les modèles — consultez toujours le guide avant de commander.",
+    },
+    {
+      id: "f3",
+      q: "Puis-je échanger si la taille ne convient pas ?",
+      a: "Oui ! Vous disposez de 30 jours pour échanger votre article contre une autre taille, dans son état d'origine avec les étiquettes. Le premier échange est gratuit.",
+    },
+    {
+      id: "f4",
+      q: "Comment entretenir mes vêtements pour qu'ils gardent leur forme ?",
+      a: "Lavez à froid (30°C maximum), de préférence à la main ou en cycle délicat. Évitez le sèche-linge pour les matières naturelles comme le coton et le lin.",
+    },
+  ];
+
+  const inputCls = "w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-[#FAFAF8] text-sm text-[#1A1A1A] placeholder:text-gray-400 focus:outline-none focus:border-[#8B5E3C] focus:ring-2 focus:ring-[#8B5E3C]/10 transition";
+  const labelCls = "block text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide mb-1.5";
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFAF8]">
       <TopBanner />
       <Header />
 
-      <main className="bg-gradient-to-br from-adawi-beige via-white to-adawi-beige-dark">
-        {/* Hero Section */}
-        <section className="bg-adawi-beige py-16 px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-adawi-gold rounded-full mb-6">
-              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-            </div>
-            
-            <h1 className="text-4xl md:text-5xl font-bold text-adawi-brown mb-4 tracking-tight">
-              Guide des Tailles
-            </h1>
-            <p className="text-xl text-black max-w-2xl mx-auto leading-relaxed">
-              Trouvez votre taille parfaite grâce à nos tableaux de correspondance détaillés et nos conseils de mesure.
-            </p>
-          </div>
-        </section>
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
 
-        {/* Navigation des catégories */}
-        <section className="py-8 px-4 sm:px-6 bg-white">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex flex-wrap justify-center gap-4">
-              {categories.map((category) => (
-                <button
-                  key={category.id}
-                  onClick={() => setActiveCategory(category.id)}
-                  className={`flex items-center px-6 py-3 rounded-full font-semibold transition-all duration-300 ${
-                    activeCategory === category.id
-                      ? 'bg-adawi-gold text-white shadow-lg'
-                      : 'bg-adawi-beige text-adawi-brown hover:bg-adawi-beige-dark'
-                  }`}
-                >
-                  <category.icon className="w-5 h-5 mr-2" />
-                  {category.name}
-                </button>
-              ))}
+        {/* ── En-tête ── */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-4 px-6 py-5 border-b border-gray-100">
+            <div className="w-12 h-12 rounded-2xl bg-[#8B5E3C]/10 flex items-center justify-center shrink-0">
+              <Ruler className="w-6 h-6 text-[#8B5E3C]" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-[#1A1A1A]">Guide des Tailles</h1>
+              <p className="text-sm text-[#6B6B6B]">Trouvez votre taille parfaite avant de commander</p>
             </div>
           </div>
-        </section>
 
-        {/* Tableaux de tailles */}
-        <section className="py-16 px-4 sm:px-6">
-          <div className="max-w-6xl mx-auto">
-            {activeCategory === 'femme' && (
-              <div>
-                <h2 className="text-3xl font-bold text-adawi-brown mb-8 text-center">
-                  Tailles Femme
-                </h2>
-                {renderSizeTable(sizeTablesFemme.tops)}
-                {renderSizeTable(sizeTablesFemme.bottoms)}
-              </div>
-            )}
-
-            {activeCategory === 'homme' && (
-              <div>
-                <h2 className="text-3xl font-bold text-adawi-brown mb-8 text-center">
-                  Tailles Homme
-                </h2>
-                {renderSizeTable(sizeTablesHomme.tops)}
-                {renderSizeTable(sizeTablesHomme.bottoms)}
-              </div>
-            )}
-
-            
-
-            
-          </div>
-        </section>
-
-        {/* Conseils de mesure */}
-        <section className="py-16 px-4 sm:px-6 bg-white">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-adawi-brown mb-4">
-                Comment bien prendre ses mesures ?
-              </h2>
-              <p className="text-xl text-black max-w-2xl mx-auto">
-                Suivez nos conseils pour obtenir des mesures précises
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-8">
-              {measurementTips.map((tip, index) => (
-                <div key={index} className="bg-adawi-beige rounded-2xl p-6 hover:bg-adawi-beige-dark transition-colors duration-300">
-                  <div className="flex items-start">
-                    <div className="mr-4 flex-shrink-0">
-                      <tip.icon className="w-8 h-8 text-adawi-gold" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-adawi-brown mb-2">
-                        {tip.title}
-                      </h3>
-                      <p className="text-black text-sm leading-relaxed">
-                        {tip.description}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ Accordéon */}
-        <section className="py-16 px-4 sm:px-6 bg-adawi-beige/30">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-adawi-brown mb-4">
-                Questions Fréquentes
-              </h2>
-              <p className="text-xl text-black">
-                Trouvez les réponses à vos questions sur les tailles
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              {/* FAQ 1 */}
-              <div className="bg-white rounded-2xl shadow-lg border border-adawi-gold/20 overflow-hidden">
-                <button
-                  onClick={() => toggleSection('faq1')}
-                  className="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-adawi-beige/20 transition-colors duration-200"
-                >
-                  <h3 className="text-lg font-semibold text-adawi-brown">
-                    Que faire si je suis entre deux tailles ?
-                  </h3>
-                  <svg 
-                    className={`w-5 h-5 text-adawi-brown transition-transform duration-200 ${
-                      activeSection === 'faq1' ? 'rotate-180' : ''
-                    }`} 
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                
-                {activeSection === 'faq1' && (
-                  <div className="px-8 pb-6 border-t border-adawi-gold/10">
-                    <p className="text-black mt-4 leading-relaxed">
-                      Si vous hésitez entre deux tailles, nous recommandons généralement de choisir la taille supérieure pour plus de confort. 
-                      Consultez également les avis clients sur chaque produit pour connaître la coupe réelle.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* FAQ 2 */}
-              <div className="bg-white rounded-2xl shadow-lg border border-adawi-gold/20 overflow-hidden">
-                <button
-                  onClick={() => toggleSection('faq2')}
-                  className="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-adawi-beige/20 transition-colors duration-200"
-                >
-                  <h3 className="text-lg font-semibold text-adawi-brown">
-                    Les tailles correspondent-elles aux standards européens ?
-                  </h3>
-                  <svg 
-                    className={`w-5 h-5 text-adawi-brown transition-transform duration-200 ${
-                      activeSection === 'faq2' ? 'rotate-180' : ''
-                    }`} 
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                
-                {activeSection === 'faq2' && (
-                  <div className="px-8 pb-6 border-t border-adawi-gold/10">
-                    <p className="text-black mt-4 leading-relaxed">
-                      Oui, nos tailles suivent les standards européens. Cependant, la coupe peut varier selon les modèles. 
-                      Nous vous conseillons de toujours consulter notre guide des tailles avant votre commande.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* FAQ 3 */}
-              <div className="bg-white rounded-2xl shadow-lg border border-adawi-gold/20 overflow-hidden">
-                <button
-                  onClick={() => toggleSection('faq3')}
-                  className="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-adawi-beige/20 transition-colors duration-200"
-                >
-                  <h3 className="text-lg font-semibold text-adawi-brown">
-                    Puis-je échanger si la taille ne convient pas ?
-                  </h3>
-                  <svg 
-                    className={`w-5 h-5 text-adawi-brown transition-transform duration-200 ${
-                      activeSection === 'faq3' ? 'rotate-180' : ''
-                    }`} 
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                
-                {activeSection === 'faq3' && (
-                  <div className="px-8 pb-6 border-t border-adawi-gold/10">
-                    <p className="text-black mt-4 leading-relaxed">
-                      Bien sûr ! Vous disposez de 30 jours pour échanger votre article contre une autre taille, 
-                      à condition qu'il soit dans son état d'origine avec les étiquettes. 
-                      L'échange est gratuit pour votre première demande.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Contact CTA */}
-        <section className="py-16 px-4 sm:px-6 bg-gradient-to-r from-adawi-gold-light">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-black mb-4">
-              Besoin d'aide pour choisir votre taille ?
-            </h2>
-            <p className="text-xl text-black mb-8 max-w-2xl mx-auto">
-              Notre équipe est là pour vous conseiller et vous aider à trouver la taille parfaite
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="/contact"
-                className="bg-white text-adawi-brown px-8 py-4 rounded-full font-semibold hover:bg-adawi-beige transition-colors duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+          {/* Tabs catégories */}
+          <div className="flex gap-3 px-6 py-4">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => { setActiveCategory(cat.id); setOpenSection("hauts"); }}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                  activeCategory === cat.id
+                    ? "bg-[#8B5E3C] text-white shadow-lg shadow-[#8B5E3C]/20"
+                    : "bg-[#FAFAF8] border border-gray-200 text-[#6B6B6B] hover:border-[#8B5E3C]/30 hover:text-[#8B5E3C]"
+                }`}
               >
-                Nous Contacter
-              </a>
-              
+                <cat.icon className="w-4 h-4" />
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Tableaux ── */}
+        <div className="space-y-3">
+          {tables[activeCategory].map((table) => (
+            <div key={table.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+              {/* Header accordéon */}
+              <button
+                type="button"
+                onClick={() => setOpenSection(openSection === table.id ? null : table.id)}
+                className="w-full flex items-center justify-between px-5 py-4 hover:bg-[#FAFAF8] transition"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#C9A96E]/15 flex items-center justify-center text-xl">
+                    {table.emoji}
+                  </div>
+                  <p className="text-sm font-bold text-[#1A1A1A]">{table.title}</p>
+                </div>
+                {openSection === table.id
+                  ? <ChevronUp className="w-4 h-4 text-[#6B6B6B]" />
+                  : <ChevronDown className="w-4 h-4 text-[#6B6B6B]" />
+                }
+              </button>
+
+              {/* Table */}
+              {openSection === table.id && (
+                <div className="border-t border-gray-100 overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-[#FAFAF8] border-b border-gray-100">
+                        {table.headers.map((h, i) => (
+                          <th key={i} className="px-5 py-3 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide whitespace-nowrap">
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-50">
+                      {table.rows.map((row, ri) => (
+                        <tr key={ri} className="hover:bg-[#FAFAF8] transition-colors duration-100">
+                          {row.map((cell, ci) => (
+                            <td key={ci} className="px-5 py-3.5 text-[#1A1A1A]">
+                              {ci === 0 ? (
+                                <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#C9A96E]/15 text-[#8B5E3C] font-bold text-sm">
+                                  {cell}
+                                </span>
+                              ) : (
+                                <span className="text-sm text-[#1A1A1A]">{cell}</span>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* ── Comment se mesurer ── */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
+            <div className="w-8 h-8 rounded-xl bg-[#8B5E3C]/10 flex items-center justify-center">
+              <Ruler className="w-4 h-4 text-[#8B5E3C]" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-[#1A1A1A]">Comment bien se mesurer ?</p>
+              <p className="text-xs text-[#6B6B6B]">Utilisez un mètre ruban souple, tenez-vous droit et détendu</p>
+            </div>
+          </div>
+
+          <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {measurementSteps.map((step, i) => (
+              <div key={step.key} className="flex items-start gap-3 bg-[#FAFAF8] rounded-xl p-4">
+                <div className="w-8 h-8 rounded-lg bg-[#C9A96E]/15 flex items-center justify-center shrink-0 text-sm font-bold text-[#8B5E3C]">
+                  {String(i + 1).padStart(2, "0")}
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-[#1A1A1A] mb-1">{step.label}</p>
+                  <p className="text-xs text-[#6B6B6B] leading-relaxed">{step.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Conseil */}
+          <div className="mx-5 mb-5 flex items-start gap-3 bg-[#C9A96E]/10 border border-[#C9A96E]/30 rounded-xl p-4">
+            <Check className="w-4 h-4 text-[#8B5E3C] shrink-0 mt-0.5" />
+            <p className="text-xs text-[#6B6B6B] leading-relaxed">
+              <span className="font-semibold text-[#8B5E3C]">Conseil :</span> Prenez vos mesures en sous-vêtements ou avec un vêtement fin. Demandez à quelqu'un de vous aider pour plus de précision.
+            </p>
+          </div>
+        </div>
+
+        {/* ── FAQ ── */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
+            <div className="w-8 h-8 rounded-xl bg-[#8B5E3C]/10 flex items-center justify-center">
+              <span className="text-sm font-bold text-[#8B5E3C]">?</span>
+            </div>
+            <p className="text-sm font-bold text-[#1A1A1A]">Questions fréquentes</p>
+          </div>
+
+          <div className="divide-y divide-gray-50">
+            {faqs.map((faq) => (
+              <div key={faq.id}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === faq.id ? null : faq.id)}
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#FAFAF8] transition"
+                >
+                  <span className="text-sm font-semibold text-[#1A1A1A]">{faq.q}</span>
+                  {openFaq === faq.id
+                    ? <ChevronUp className="w-4 h-4 text-[#6B6B6B] shrink-0" />
+                    : <ChevronDown className="w-4 h-4 text-[#6B6B6B] shrink-0" />
+                  }
+                </button>
+                {openFaq === faq.id && (
+                  <div className="px-5 pb-4 border-t border-gray-50">
+                    <p className="text-sm text-[#6B6B6B] leading-relaxed pt-3">{faq.a}</p>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── CTA contact ── */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#8B5E3C]/10 flex items-center justify-center shrink-0">
+                <Phone className="w-5 h-5 text-[#8B5E3C]" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#1A1A1A]">Besoin d'aide pour choisir ?</p>
+                <p className="text-xs text-[#6B6B6B]">Notre équipe vous conseille personnellement</p>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#8B5E3C] text-white text-sm font-semibold hover:bg-[#5C3D1E] transition shadow-lg shadow-[#8B5E3C]/20"
+              >
+                Nous contacter
+              </Link>
               <a
                 href="mailto:adawi@gmail.com"
-                className="border-2 border-white text-black px-8 py-4 rounded-full font-semibold hover:bg-white hover:text-adawi-brown transition-all duration-300 hover:shadow-xl transform hover:scale-105"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#FAFAF8] border border-gray-200 text-[#6B6B6B] text-sm font-semibold hover:bg-gray-100 transition"
               >
                 adawi@gmail.com
               </a>
             </div>
           </div>
-        </section>
+        </div>
+
       </main>
 
       <Footer />

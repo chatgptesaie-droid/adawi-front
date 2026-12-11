@@ -67,9 +67,28 @@ const NewProducts: React.FC = () => {
     fetchPhotos();
   }, []);
 
-  // Nombre de photos visibles par page (5 en version desktop, adaptatif)
-  const photosPerPage = 5;
+  // Nombre de photos par page selon la taille d'écran
+  const [photosPerPage, setPhotosPerPage] = useState(5);
+
+  useEffect(() => {
+    const updatePhotosPerPage = () => {
+      const w = window.innerWidth;
+      if (w < 640)       setPhotosPerPage(2);
+      else if (w < 1024) setPhotosPerPage(3);
+      else if (w < 1280) setPhotosPerPage(4);
+      else               setPhotosPerPage(5);
+    };
+    updatePhotosPerPage();
+    window.addEventListener("resize", updatePhotosPerPage);
+    return () => window.removeEventListener("resize", updatePhotosPerPage);
+  }, []);
+
   const totalPages = Math.ceil(photos.length / photosPerPage);
+
+  // Réinitialiser la page courante si elle dépasse le nouveau nombre de pages
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [photosPerPage]);
 
   // Défilement automatique
   useEffect(() => {
@@ -250,8 +269,8 @@ const NewProducts: React.FC = () => {
               </button>
             )}
 
-            {/* Grille de produits responsive */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-6">
+            {/* Grille responsive */}
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-6">
               {visiblePhotos.map((photo, index) => (
                 <div
                   key={photo._id}
@@ -263,7 +282,7 @@ const NewProducts: React.FC = () => {
                   style={{ transitionDelay: `${400 + index * 150}ms` }}
                 >
                   {/* Card container avec effet de profondeur */}
-                  <div className="bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 hover:scale-[1.02] overflow-hidden">
+                  <div className="bg-white transition-all duration-500 transform hover:-translate-y-2 hover:scale-[1.02] overflow-hidden">
                     
                     {/* Image container avec overlay */}
                     <div className="relative aspect-[4/5] overflow-hidden cursor-pointer" onClick={() => openZoomModal(photo.image_url)}>
@@ -289,6 +308,13 @@ const NewProducts: React.FC = () => {
                       {/* Overlay gradient au survol */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                       
+                      {/* Description au survol */}
+                      <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 z-10">
+                        <p className="text-white font-semibold text-sm line-clamp-2 drop-shadow-md">
+                          {photo.description || "Photo"}
+                        </p>
+                      </div>
+                      
                       {/* Indicateur "Nouveau" pour les photos récentes (moins de 7 jours) */}
                       {(() => {
                         const photoDate = new Date(photo.created_at);
@@ -310,18 +336,7 @@ const NewProducts: React.FC = () => {
 
                     {/* Informations produit */}
                     <div className="p-3 sm:p-4 space-y-2">
-                      {/* Description */}
-                      <h3 className="text-adawi-brown font-semibold text-sm sm:text-base lg:text-lg line-clamp-2 group-hover:text-adawi-gold transition-colors duration-300">
-                        {photo.description || "Photo"}
-                      </h3>
-                      
-                      {/* Date de création */}
-                      <div className="flex items-center text-xs text-gray-500">
-                        <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        {new Date(photo.created_at).toLocaleDateString('fr-FR')}
-                      </div>
+                      {/* Description — visible uniquement au survol via overlay dans l'image */}
                     </div>
                   </div>
                 </div>

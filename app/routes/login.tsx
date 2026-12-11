@@ -91,7 +91,7 @@ export default function Login() {
   const isDisabled = navigation.state === "submitting" || btnState === "success" || btnState === "loading";
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen h-screen flex">
       {/* ── Colonne gauche — image ── */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
         <img
@@ -101,15 +101,15 @@ export default function Login() {
         />
         {/* overlay */}
         <div className="absolute inset-0 bg-[#1A1A1A]/40" />
-        <div className="absolute inset-0 flex flex-col justify-end p-12">
-          <img src="/lOGO_FOND_BLANC-removebg.png" alt="Adawi" className="w-36 mb-6 brightness-0 invert" />
-          <p className="text-white text-2xl font-bold leading-snug">"L'élégance est<br/>une attitude."</p>
-          <p className="text-white/60 text-sm mt-2">Fabriqué au Togo, livré chez vous.</p>
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-12 text-center">
+          <img src="/lOGO_FOND_BLANC-removebg.png" alt="Adawi" className="w-56 mb-8 brightness-0 invert" />
+          <p className="text-white text-4xl font-bold leading-snug">"L'élégance est<br/>une attitude."</p>
+          <p className="text-white/60 text-lg mt-4">Fabriqué au Togo, livré chez vous.</p>
         </div>
       </div>
 
       {/* ── Colonne droite — formulaire ── */}
-      <div className="w-full lg:w-1/2 flex flex-col bg-[#FAFAF8]">
+      <div className="w-full lg:w-1/2 flex flex-col h-full bg-[#FAFAF8]">
         {/* top bar */}
         <div className="flex items-center justify-between px-8 py-5 border-b border-gray-100 bg-white">
           <Link to="/">
