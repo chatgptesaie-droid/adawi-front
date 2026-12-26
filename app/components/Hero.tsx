@@ -10,8 +10,8 @@ interface HeroProps {
 }
 
 const Hero: React.FC<HeroProps> = ({
-  mainImage = "/_VPS5758.jpg", 
-  secondaryImage = "/_VPS6328.jpg",
+  mainImage = "/photo_2026-12-17_07-08-27.jpg", 
+  secondaryImage = "/photo_2026-12-17_07-08-33.jpg",
   title = (
     <>
       L'élégance est une attitude. Trouvez la

@@ -302,8 +302,15 @@ const CompactHeader: React.FC = () => {
                                 aria-label="Mon compte"
                             >
                                 {/* Avatar avec initiales */}
-                                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-adawi-gold to-adawi-brown flex items-center justify-center text-white text-xs font-semibold shadow-sm group-hover:shadow-md transition-shadow duration-200">
-                                    {getUserInitials()}
+                                <div className="w-7 h-7 rounded-full overflow-hidden bg-gradient-to-br from-adawi-gold to-adawi-brown flex items-center justify-center text-white text-xs font-semibold shadow-sm group-hover:shadow-md transition-shadow duration-200">
+                                    {user.photo?.[0] ? (
+                                        <img
+                                            src={user.photo[0].startsWith('http') ? user.photo[0] : `http://localhost:8000${user.photo[0]}`}
+                                            alt={user.full_name}
+                                            className="w-full h-full object-cover"
+                                            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                        />
+                                    ) : getUserInitials()}
                                 </div>
                                 
                                 {/* Texte et indicateur de connexion */}
@@ -421,8 +428,15 @@ const CompactHeader: React.FC = () => {
                             {user && (
                                 <div className="px-4 pb-4 mb-4 border-b border-adawi-gold/10">
                                     <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-adawi-gold/10 to-adawi-beige/30">
-                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-adawi-gold to-adawi-brown flex items-center justify-center text-white text-sm font-bold shadow-md">
-                                            {getUserInitials()}
+                                        <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-br from-adawi-gold to-adawi-brown flex items-center justify-center text-white text-sm font-bold shadow-md">
+                                            {user.photo?.[0] ? (
+                                                <img
+                                                    src={user.photo[0].startsWith('http') ? user.photo[0] : `http://localhost:8000${user.photo[0]}`}
+                                                    alt={user.full_name}
+                                                    className="w-full h-full object-cover"
+                                                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                                />
+                                            ) : getUserInitials()}
                                         </div>
                                         <div className="flex-1">
                                             <p className="text-sm font-semibold text-adawi-brown">

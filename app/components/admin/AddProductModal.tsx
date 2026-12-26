@@ -347,7 +347,7 @@ export default function AddProductModal({
                 </div>
                 <div className="ml-3">
                   <p className="text-red-800 font-medium">Erreur lors de la création</p>
-                  <p className="text-red-700 text-sm mt-1">{error}</p>
+                  {/* <p className="text-red-700 text-sm mt-1">{error}</p> */}
                 </div>
               </div>
             </div>
@@ -419,7 +419,7 @@ export default function AddProductModal({
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  <DollarSign className="w-4 h-4 inline mr-1" />
+                  {/* <DollarSign className="w-4 h-4 inline mr-1" /> */}
                   Prix de vente *
                 </label>
                 <input
@@ -491,7 +491,7 @@ export default function AddProductModal({
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 <Upload className="w-4 h-4 inline mr-1" />
-                Images principales (max 5)
+                Images principales (max 3)
               </label>
               <input ref={fileInputRef} type="file" onChange={handleImageUpload} multiple accept="image/*" className="hidden" />
               <button type="button" onClick={() => fileInputRef.current?.click()} className="w-full px-4 py-3 border-2 border-dashed rounded-lg">
@@ -515,7 +515,7 @@ export default function AddProductModal({
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 <Image className="w-4 h-4 inline mr-1" />
-                Images au survol (max 5)
+                Images au survol (max 1)
               </label>
               <input ref={hoverInputRef} type="file" onChange={handleHoverUpload} multiple accept="image/*" className="hidden" />
               <button type="button" onClick={() => hoverInputRef.current?.click()} className="w-full px-4 py-3 border-2 border-dashed rounded-lg">
@@ -537,42 +537,49 @@ export default function AddProductModal({
 
             {/* ... reste du formulaire (tailles, couleurs, tags, statut, actions) */}
             {/* Tailles */}
+            {/* Tailles */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 <Ruler className="w-4 h-4 inline mr-1" />
                 Tailles disponibles
               </label>
-              <div className="flex gap-2 mb-2">
-                <input
-                  ref={sizeInputRef}
-                  type="text"
-                  placeholder="Ex: S, M, L, XL"
-                  disabled={isSubmitting}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-adawi-gold focus:border-transparent disabled:opacity-50"
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSize())}
-                />
-                <button
-                  type="button"
-                  onClick={addSize}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 bg-adawi-gold text-white rounded-lg hover:bg-adawi-gold/90 disabled:opacity-50"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
+
+              {/* Boutons de sélection */}
+              <div className="flex flex-wrap gap-2 mb-3">
+                {["XS", "S", "M", "L", "XL", "XXL"].map((size) => {
+                  const selected = sizes.includes(size);
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      disabled={selected || isSubmitting}
+                      onClick={() => setSizes(prev => [...prev, size])}
+                      className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-150
+                        ${selected
+                          ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                          : "bg-white text-gray-700 border-gray-300 hover:border-adawi-gold hover:text-adawi-brown cursor-pointer"
+                        }`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
               </div>
+
+              {/* Tailles sélectionnées */}
               {sizes.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
                   {sizes.map((size, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-adawi-gold/10 border border-adawi-gold/30 text-adawi-brown rounded-full text-sm font-medium"
                     >
                       {size}
                       <button
                         type="button"
                         onClick={() => removeSize(index)}
                         disabled={isSubmitting}
-                        className="ml-2 text-gray-500 hover:text-red-500 disabled:opacity-50"
+                        className="ml-0.5 text-adawi-brown/60 hover:text-red-500 disabled:opacity-50 transition-colors"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -588,37 +595,57 @@ export default function AddProductModal({
                 <Palette className="w-4 h-4 inline mr-1" />
                 Couleurs disponibles
               </label>
-              <div className="flex gap-2 mb-2">
-                <input
-                  ref={colorInputRef}
-                  type="text"
-                  placeholder="Ex: Rouge, Bleu, Vert"
-                  disabled={isSubmitting}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-adawi-gold focus:border-transparent disabled:opacity-50"
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addColor())}
-                />
-                <button
-                  type="button"
-                  onClick={addColor}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 bg-adawi-gold text-white rounded-lg hover:bg-adawi-gold/90 disabled:opacity-50"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
+
+              {/* Boutons de sélection */}
+              <div className="flex flex-wrap gap-2 mb-3">
+                {[
+                  { name: "Rouge",  dot: "#EF4444" },
+                  { name: "Bleu",   dot: "#3B82F6" },
+                  { name: "Vert",   dot: "#22C55E" },
+                  { name: "Noir",   dot: "#1F2937" },
+                  { name: "Blanc",  dot: "#F9FAFB", border: true },
+                  { name: "Marron", dot: "#92400E" },
+                ].map((c) => {
+                  const selected = colors.includes(c.name);
+                  return (
+                    <button
+                      key={c.name}
+                      type="button"
+                      disabled={selected || isSubmitting}
+                      onClick={() => setColors(prev => [...prev, c.name])}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-all duration-150
+                        ${selected
+                          ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                          : "bg-white text-gray-700 border-gray-300 hover:border-adawi-gold hover:text-adawi-brown cursor-pointer"
+                        }`}
+                    >
+                      <span
+                        className="w-3 h-3 rounded-full shrink-0"
+                        style={{
+                          backgroundColor: c.dot,
+                          border: c.border ? "1px solid #D1D5DB" : "none",
+                        }}
+                      />
+                      {c.name}
+                    </button>
+                  );
+                })}
               </div>
+
+              {/* Couleurs sélectionnées */}
               {colors.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
                   {colors.map((color, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-adawi-gold/10 border border-adawi-gold/30 text-adawi-brown rounded-full text-sm font-medium"
                     >
                       {color}
                       <button
                         type="button"
                         onClick={() => removeColor(index)}
                         disabled={isSubmitting}
-                        className="ml-2 text-gray-500 hover:text-red-500 disabled:opacity-50"
+                        className="ml-0.5 text-adawi-brown/60 hover:text-red-500 disabled:opacity-50 transition-colors"
                       >
                         <X className="w-3 h-3" />
                       </button>

@@ -264,11 +264,11 @@ export default function AdminOrders() {
         <div className="flex gap-4 mt-2">
           <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="border rounded-lg px-2 py-1">
            <option value="all">Tous les statuts</option>
-            <option value="livré">Livré</option>
+            <option value="livree">Livré</option>
             <option value="en_cours">En cours</option>
-            <option value="en preparation">en preparation</option>
+            <option value="en_preparation">en preparation</option>
             <option value="en_attente">En attente</option>
-            <option value="annulé">Annulé</option>
+            <option value="annulee">Annulé</option>
           </select>
 
           <select value={dateFilter} onChange={e => setDateFilter(e.target.value)} className="border rounded-lg px-2 py-1">

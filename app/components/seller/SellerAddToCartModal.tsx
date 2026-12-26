@@ -351,7 +351,7 @@ export default function SellerAddToCartModal({ product, isOpen, onClose }: Selle
                   className={`w-full py-4 px-6 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2 ${
                     isAddingToCart
                       ? "bg-adawi-gold text-white cursor-not-allowed scale-95"
-                      : "bg-gradient-to-r bg-adawi-gold text-white hover:shadow-xl hover:bg-adawi-gold"
+                      : "bg-adawi-gold text-white hover:shadow-xl hover:bg-adawi-gold"
                   }`}
                 >
                   {isAddingToCart ? (

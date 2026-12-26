@@ -425,7 +425,7 @@ export default function ProfilePage() {
                     </div>
                     <div>
                       <label className={labelCls}>Téléphone</label>
-                      <input type="tel" name="address_phone" defaultValue={user.address?.phone || ""} className={inputCls} placeholder="+228 70 12 34 56" />
+                      <input type="tel" name="address_phone" defaultValue={user.address?.phone || ""} className={inputCls} placeholder="70 12 34 56" />
                     </div>
                   </div>
                 </div>

@@ -109,11 +109,12 @@ function EditProductModal({
     category_id: product.category_id,
     stock: product.stock.toString(),
     low_stock_threshold: product.low_stock_threshold?.toString() || "",
-    sizes: product.sizes?.join(",") || "",
-    colors: product.colors?.join(",") || "",
     tags: product.tags?.join(",") || "",
     is_active: product.is_active
   });
+
+  const [editSizes,  setEditSizes]  = useState<string[]>(product.sizes  || []);
+  const [editColors, setEditColors] = useState<string[]>(product.colors || []);
 
   const [newImages, setNewImages] = useState<File[]>([]);
   const [newHoverImages, setNewHoverImages] = useState<File[]>([]);
@@ -180,9 +181,8 @@ function EditProductModal({
       // Ajouter les champs de base
       Object.entries(formData).forEach(([key, value]) => {
         if (value !== null && value !== '') {
-          if (key === 'sizes' || key === 'colors' || key === 'tags') {
-            // Convertir les chaînes en arrays JSON
-            const arrayValue = value.toString().split(',').map(s => s.trim()).filter(s => s);
+          if (key === 'tags') {
+            const arrayValue = value.toString().split(',').map((s: string) => s.trim()).filter((s: string) => s);
             if (arrayValue.length > 0) {
               submitFormData.append(key, JSON.stringify(arrayValue));
             }
@@ -191,6 +191,10 @@ function EditProductModal({
           }
         }
       });
+
+      // Ajouter tailles et couleurs depuis leurs states dédiés
+      submitFormData.append("sizes",  JSON.stringify(editSizes));
+      submitFormData.append("colors", JSON.stringify(editColors));
 
       // Ajouter les nouvelles images si fournies
       if (newImages.length > 0) {
@@ -392,29 +396,80 @@ function EditProductModal({
               <h3 className="text-lg font-semibold text-gray-900">Variantes et Images</h3>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Tailles (séparées par des virgules)</label>
-                <input
-                  type="text"
-                  name="sizes"
-                  value={formData.sizes}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-adawi-gold focus:border-transparent outline-none"
-                  placeholder="S,M,L,XL"
-                  disabled={isSubmitting}
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-2">Tailles disponibles</label>
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {["XS", "S", "M", "L", "XL", "XXL"].map((size) => {
+                    const selected = editSizes.includes(size);
+                    return (
+                      <button key={size} type="button"
+                        disabled={selected || isSubmitting}
+                        onClick={() => setEditSizes(prev => [...prev, size])}
+                        className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-150
+                          ${selected
+                            ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                            : "bg-white text-gray-700 border-gray-300 hover:border-adawi-gold hover:text-adawi-brown cursor-pointer"
+                          }`}>
+                        {size}
+                      </button>
+                    );
+                  })}
+                </div>
+                {editSizes.length > 0 && (
+                  <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                    {editSizes.map((size, index) => (
+                      <span key={index} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-adawi-gold/10 border border-adawi-gold/30 text-adawi-brown rounded-full text-sm font-medium">
+                        {size}
+                        <button type="button" onClick={() => setEditSizes(prev => prev.filter((_, i) => i !== index))} disabled={isSubmitting}
+                          className="ml-0.5 text-adawi-brown/60 hover:text-red-500 disabled:opacity-50 transition-colors">
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Couleurs (séparées par des virgules)</label>
-                <input
-                  type="text"
-                  name="colors"
-                  value={formData.colors}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-adawi-gold focus:border-transparent outline-none"
-                  placeholder="Rouge,Bleu,Noir"
-                  disabled={isSubmitting}
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-2">Couleurs disponibles</label>
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {[
+                    { name: "Rouge",  dot: "#EF4444" },
+                    { name: "Bleu",   dot: "#3B82F6" },
+                    { name: "Vert",   dot: "#22C55E" },
+                    { name: "Noir",   dot: "#1F2937" },
+                    { name: "Blanc",  dot: "#F9FAFB", border: true },
+                    { name: "Marron", dot: "#92400E" },
+                  ].map((c) => {
+                    const selected = editColors.includes(c.name);
+                    return (
+                      <button key={c.name} type="button"
+                        disabled={selected || isSubmitting}
+                        onClick={() => setEditColors(prev => [...prev, c.name])}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-all duration-150
+                          ${selected
+                            ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                            : "bg-white text-gray-700 border-gray-300 hover:border-adawi-gold hover:text-adawi-brown cursor-pointer"
+                          }`}>
+                        <span className="w-3 h-3 rounded-full shrink-0"
+                          style={{ backgroundColor: c.dot, border: (c as any).border ? "1px solid #D1D5DB" : "none" }} />
+                        {c.name}
+                      </button>
+                    );
+                  })}
+                </div>
+                {editColors.length > 0 && (
+                  <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                    {editColors.map((color, index) => (
+                      <span key={index} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-adawi-gold/10 border border-adawi-gold/30 text-adawi-brown rounded-full text-sm font-medium">
+                        {color}
+                        <button type="button" onClick={() => setEditColors(prev => prev.filter((_, i) => i !== index))} disabled={isSubmitting}
+                          className="ml-0.5 text-adawi-brown/60 hover:text-red-500 disabled:opacity-50 transition-colors">
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>

@@ -502,7 +502,7 @@ export default function CheckoutCustomPage() {
 
                   {/* Numéro */}
                   <div>
-                    <label className={labelCls}>Numéro <span className="text-[#C0392B]">*</span></label>
+                    <label className={labelCls}>Numéro<span className="text-[#C0392B]">*</span></label>
                     <PhoneInput name="phone_number" value={phoneNumber} onChange={handlePhoneChange} required />
                   </div>
 

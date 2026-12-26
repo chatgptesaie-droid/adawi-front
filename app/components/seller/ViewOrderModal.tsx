@@ -250,7 +250,7 @@ const ViewOrderModal: React.FC<ViewOrderModalProps> = ({ isOpen, orderId, token,
                     </div>
                     <div className="flex flex-col">
                       <span className="text-gray-500 text-xs uppercase tracking-wide">Utilisateur</span>
-                      <span className="font-medium text-gray-900 truncate" title={order.user_id}>{order.user_id}</span>
+                      <span className="font-medium text-gray-900 truncate" title={order.user_id}>{order.customer_phone}</span>
                     </div>
                     <div className="flex flex-col">
                       <span className="text-gray-500 text-xs uppercase tracking-wide">Statut</span>
